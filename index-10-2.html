@@ -40,6 +40,10 @@
             --c1-rgb: 204, 34, 68;
             --c2-rgb: 255, 68, 102;
             --c3-rgb: 255, 105, 180;
+            --chat-font-size: 14px;
+            --chat-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.06);
         }
 
         /* ===== RESET & BASE ===== */
@@ -263,39 +267,26 @@
             font-size: 16px;
         }
 
-        /* ===== MAIN CONTAINER (RATIO 4:3) DENGAN GARIS HIJAU ===== */
+        /* ===== MAIN CONTAINER ===== */
         .container {
             max-width: 100%;
             width: 100%;
             flex: 1;
             min-height: 0;
             margin: 0;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.04);
             backdrop-filter: blur(30px);
             -webkit-backdrop-filter: blur(30px);
             border-radius: 0;
-            padding: 25px;
+            padding: 20px 24px 24px 24px;
             box-shadow: none;
             position: relative;
             z-index: 1;
             border: none;
             display: flex;
             flex-direction: column;
-        }
-
-        @keyframes borderGlow {
-            0%, 100% { 
-                box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6),
-                            0 0 0 2px rgba(37, 211, 102, 0.3),
-                            0 0 0 4px rgba(37, 211, 102, 0.1);
-                border-color: rgba(37, 211, 102, 0.4);
-            }
-            50% { 
-                box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6),
-                            0 0 0 3px rgba(37, 211, 102, 0.5),
-                            0 0 0 6px rgba(37, 211, 102, 0.15);
-                border-color: rgba(37, 211, 102, 0.6);
-            }
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
         }
 
         /* ===== HEADER ===== */
@@ -515,9 +506,10 @@
             padding: 15px 12px 12px 12px;
             margin: 10px 0;
             border-radius: 20px;
-            background: rgba(0, 0, 0, 0.2);
+            background: rgba(0, 0, 0, 0.25);
             min-height: 0;
             position: relative;
+            scroll-behavior: smooth;
         }
 
         .chat-area::before {
@@ -720,8 +712,8 @@
         }
 
         .input-area:focus-within {
-            border-color: rgba(37, 211, 102, 0.3);
-            box-shadow: 0 0 30px rgba(37, 211, 102, 0.05);
+            border-color: rgba(var(--c1-rgb), 0.3);
+            box-shadow: 0 0 30px rgba(var(--c1-rgb), 0.05);
         }
 
         .input-area input {
@@ -769,7 +761,6 @@
             cursor: pointer;
         }
 
-        /* ===== MIC BUTTON (voice input) ===== */
         .mic-btn {
             width: 36px;
             height: 36px;
@@ -802,6 +793,29 @@
             50% { box-shadow: 0 0 0 8px rgba(var(--c1-rgb), 0); }
         }
 
+        .send-btn {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--c1), var(--c2));
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 25px rgba(var(--c1-rgb), 0.3);
+        }
+
+        .send-btn:active { transform: scale(0.95); }
+
         /* ===== SCROLL TO BOTTOM BUTTON ===== */
         .scroll-bottom-btn {
             position: absolute;
@@ -826,6 +840,194 @@
 
         .scroll-bottom-btn.show { display: flex; }
         .scroll-bottom-btn:hover { transform: translateY(-2px); color: var(--c2); }
+
+        /* ===== QUICK REPLY CHIPS ===== */
+        .quick-replies {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 2px 2px 10px 2px;
+            flex-shrink: 0;
+            scrollbar-width: none;
+        }
+
+        .quick-replies::-webkit-scrollbar { display: none; }
+
+        .quick-chip {
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.75);
+            padding: 7px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .quick-chip:hover {
+            background: rgba(var(--c1-rgb), 0.2);
+            border-color: rgba(var(--c1-rgb), 0.4);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* ===== TYPING CURSOR ===== */
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 13px;
+            background: var(--c2);
+            margin-left: 2px;
+            vertical-align: middle;
+            animation: cursorBlink 0.8s steps(1) infinite;
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ===== TOAST NOTIFICATION ===== */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        /* ===== OFFLINE BANNER ===== */
+        .offline-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(180, 30, 30, 0.9);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            text-align: center;
+            font-size: 12px;
+            padding: 8px;
+            z-index: 999;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .offline-banner.show { transform: translateY(0); }
+
+        .status-dot.offline {
+            background: #ef4444;
+            animation: none;
+        }
+
+        /* ===== THEME SWITCHER ===== */
+        .theme-btn-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px) rotate(25deg);
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            background: rgba(20, 15, 25, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 8px;
+            display: none;
+            gap: 6px;
+            flex-direction: row;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .theme-menu.show { display: flex; }
+
+        .theme-swatch {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .theme-swatch:hover { transform: scale(1.15); }
+        .theme-swatch.active { border-color: #fff; }
+
+        .theme-swatch.pink { background: linear-gradient(135deg, #cc2244, #ff69b4); }
+        .theme-swatch.biru { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
+        .theme-swatch.ungu { background: linear-gradient(135deg, #7c3aed, #c084fc); }
+
+        /* ===== RESET CHAT BUTTON ===== */
+        .reset-btn-container {
+            position: fixed;
+            top: 68px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        .reset-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff6b6b;
+            transform: translateY(-2px);
+        }
 
         /* ===== FONT SIZE SETTINGS ===== */
         .fontsize-btn-container {
@@ -1015,223 +1217,12 @@
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
         }
 
-        /* ===== OFFLINE BANNER ===== */
-        .offline-banner {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(180, 30, 30, 0.9);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            text-align: center;
-            font-size: 12px;
-            padding: 8px;
-            z-index: 999;
-            transform: translateY(-100%);
-            transition: transform 0.3s ease;
-        }
-
-        .offline-banner.show { transform: translateY(0); }
-
-        .status-dot.offline {
-            background: #ef4444;
-            animation: none;
-        }
-
-        .send-btn {
-            width: 42px;
-            height: 42px;
-            border: none;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--c1), var(--c2));
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .send-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 4px 25px rgba(var(--c1-rgb), 0.3);
-        }
-
-        .send-btn:active { transform: scale(0.95); }
-
-        /* ===== TOAST NOTIFICATION ===== */
-        .toast {
-            position: fixed;
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(10px);
-            color: #fff;
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-size: 13px;
-            z-index: 9999;
-            opacity: 0;
-            transition: all 0.4s ease;
-            pointer-events: none;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(-10px);
-        }
-
-        /* ===== THEME SWITCHER BUTTON ===== */
-        .theme-btn-container {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 100;
-        }
-
-        .theme-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .theme-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            transform: translateY(-2px) rotate(25deg);
-        }
-
-        .theme-menu {
-            position: absolute;
-            top: 50px;
-            left: 0;
-            background: rgba(20, 15, 25, 0.95);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            padding: 8px;
-            display: none;
-            gap: 6px;
-            flex-direction: row;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-        }
-
-        .theme-menu.show { display: flex; }
-
-        .theme-swatch {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: all 0.2s ease;
-        }
-
-        .theme-swatch:hover { transform: scale(1.15); }
-        .theme-swatch.active { border-color: #fff; }
-
-        .theme-swatch.pink { background: linear-gradient(135deg, #cc2244, #ff69b4); }
-        .theme-swatch.biru { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
-        .theme-swatch.ungu { background: linear-gradient(135deg, #7c3aed, #c084fc); }
-
-        /* ===== RESET CHAT BUTTON ===== */
-        .reset-btn-container {
-            position: fixed;
-            top: 68px;
-            left: 20px;
-            z-index: 100;
-        }
-
-        .reset-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 15px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .reset-btn:hover {
-            background: rgba(255, 68, 68, 0.2);
-            color: #ff6b6b;
-            transform: translateY(-2px);
-        }
-
-        /* ===== QUICK REPLY CHIPS ===== */
-        .quick-replies {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding: 2px 2px 10px 2px;
-            flex-shrink: 0;
-            scrollbar-width: none;
-        }
-
-        .quick-replies::-webkit-scrollbar { display: none; }
-
-        .quick-chip {
-            flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: rgba(255, 255, 255, 0.75);
-            padding: 7px 14px;
-            border-radius: 50px;
-            font-size: 12px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s ease;
-        }
-
-        .quick-chip:hover {
-            background: rgba(var(--c1-rgb), 0.2);
-            border-color: rgba(var(--c1-rgb), 0.4);
-            color: #fff;
-            transform: translateY(-2px);
-        }
-
-        /* ===== TYPING CURSOR (efek ngetik huruf per huruf) ===== */
-        .typing-cursor {
-            display: inline-block;
-            width: 2px;
-            height: 13px;
-            background: var(--c2);
-            margin-left: 2px;
-            vertical-align: middle;
-            animation: cursorBlink 0.8s steps(1) infinite;
-        }
-
-        @keyframes cursorBlink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-
         /* ===== RESPONSIVE ===== */
         @media (max-width: 520px) {
             .container {
                 max-width: 100%;
                 flex: 1;
-                padding: 18px;
+                padding: 14px 16px 16px 16px;
                 border-radius: 0;
             }
             .main-title h1 {
@@ -1293,6 +1284,11 @@
                 height: 32px;
                 font-size: 13px;
             }
+            .mic-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+            }
             .toast {
                 font-size: 11px;
                 padding: 8px 16px;
@@ -1305,11 +1301,31 @@
             .share-btn i {
                 font-size: 14px;
             }
+            .theme-btn-container, .reset-btn-container, .fontsize-btn-container, .wallpaper-btn-container {
+                left: 12px;
+            }
+            .theme-btn, .reset-btn, .fontsize-btn, .wallpaper-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 13px;
+            }
+            .reset-btn-container {
+                top: 64px;
+                left: 12px;
+            }
+            .fontsize-btn-container {
+                top: 108px;
+                left: 12px;
+            }
+            .wallpaper-btn-container {
+                top: 152px;
+                left: 12px;
+            }
         }
 
         @media (max-width: 400px) {
             .container {
-                padding: 12px;
+                padding: 10px 12px 12px 12px;
                 border-radius: 0;
             }
             .main-title h1 {
@@ -1350,21 +1366,22 @@
                 height: 28px;
                 font-size: 11px;
             }
+            .mic-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 11px;
+            }
         }
     </style>
 </head>
 <body>
 
-<!-- ===== BACKGROUND GRADIENT ===== -->
+<!-- ===== BACKGROUND ===== -->
 <div class="bg-gradient"></div>
-
-<!-- ===== NEON ORBS ===== -->
 <div class="neon-orb"></div>
 <div class="neon-orb"></div>
 <div class="neon-orb"></div>
 <div class="neon-orb"></div>
-
-<!-- ===== GRID OVERLAY ===== -->
 <div class="grid-overlay"></div>
 <div class="vignette"></div>
 
@@ -1453,18 +1470,18 @@
 <div class="welcome-backdrop" id="welcomeBackdrop"></div>
 <div class="welcome-overlay" id="welcomeOverlay">
     <div class="avatar-big">
-            <img src="https://cdn.zass.in/XzRD8ZELTZ.jpg" 
-                 alt="AI BINI ALDO" 
-                 onerror="this.src='https://cdn.zass.in/muQncawY5h.jpg'">
-        </div>
-        <div class="big-heart">❤️</div>
-        <h2>WELCOME TO <span>AI BINI ALDO</span></h2>
-        <p><strong style="color:var(--c2);">AI BINI ALDO</strong>, siap nemenin kamu<br>dan bantu apa aja yang kamu butuhin</p>
-        <div class="sub-text">✨ Always here for you ✨</div>
+        <img src="https://cdn.zass.in/XzRD8ZELTZ.jpg" 
+             alt="AI BINI ALDO" 
+             onerror="this.src='https://cdn.zass.in/muQncawY5h.jpg'">
     </div>
+    <div class="big-heart">❤️</div>
+    <h2>WELCOME TO <span>AI BINI ALDO</span></h2>
+    <p><strong style="color:var(--c2);">AI BINI ALDO</strong>, siap nemenin kamu<br>dan bantu apa aja yang kamu butuhin</p>
+    <div class="sub-text">✨ Always here for you ✨</div>
+</div>
 
-    <!-- ===== MAIN CONTAINER ===== -->
-    <div class="container">
+<!-- ===== MAIN CONTAINER ===== -->
+<div class="container">
 
     <!-- ===== HEADER ===== -->
     <div class="header">
@@ -1557,17 +1574,13 @@
     // ============================================================
     function shareLink() {
         const url = window.location.href;
-        const title = 'AI BINI ALDO ❤️';
-        const text = 'AI BINI ALDO - Siap nemenin kamu dan bantu apa aja yang kamu butuhin 💕';
-        
         if (navigator.share) {
             navigator.share({
-                title: title,
-                text: text,
+                title: 'AI BINI ALDO ❤️',
+                text: 'AI BINI ALDO - Siap nemenin kamu dan bantu apa aja yang kamu butuhin 💕',
                 url: url
             }).catch(() => {});
         } else {
-            // Fallback: copy link
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(url).then(() => {
                     showToast('✅ Link berhasil disalin! Bagikan ke teman-temanmu 💕');
@@ -1605,7 +1618,7 @@
     const toast = document.getElementById('toast');
 
     // ============================================================
-    // 4. WELCOME OVERLAY (selalu tampil 3 detik pas dibuka)
+    // 4. WELCOME OVERLAY
     // ============================================================
     const welcomeOverlay = document.getElementById('welcomeOverlay');
     const welcomeBackdrop = document.getElementById('welcomeBackdrop');
@@ -1619,7 +1632,7 @@
     }, 3000);
 
     // ============================================================
-    // 4b. THEME SWITCHER
+    // 5. THEME SWITCHER
     // ============================================================
     const THEMES = {
         pink: { c1: '#cc2244', c2: '#ff4466', c3: '#ff69b4', c1rgb: '204, 34, 68', c2rgb: '255, 68, 102', c3rgb: '255, 105, 180' },
@@ -1647,10 +1660,8 @@
         });
     }
 
-    // load saved theme on start
     setTheme(localStorage.getItem('biniAldoTheme') || 'pink');
 
-    // klik di luar theme menu buat nutup
     document.addEventListener('click', function(e) {
         const container = document.querySelector('.theme-btn-container');
         if (container && !container.contains(e.target)) {
@@ -1659,7 +1670,7 @@
     });
 
     // ============================================================
-    // 4c. QUICK REPLY
+    // 6. QUICK REPLY
     // ============================================================
     function sendQuickReply(text) {
         userInput.value = text;
@@ -1667,7 +1678,7 @@
     }
 
     // ============================================================
-    // 4d. RESET CHAT
+    // 7. RESET CHAT
     // ============================================================
     function resetChat() {
         if (!confirm('Yakin mau hapus semua riwayat chat sayang? 🥺')) return;
@@ -1678,7 +1689,7 @@
     }
 
     // ============================================================
-    // 4e. FONT SIZE SETTINGS
+    // 8. FONT SIZE SETTINGS
     // ============================================================
     const FONT_MIN = 11;
     const FONT_MAX = 20;
@@ -1709,7 +1720,7 @@
     });
 
     // ============================================================
-    // 4f. SCROLL TO BOTTOM BUTTON
+    // 9. SCROLL TO BOTTOM BUTTON
     // ============================================================
     const scrollBottomBtn = document.getElementById('scrollBottomBtn');
 
@@ -1723,7 +1734,7 @@
     });
 
     // ============================================================
-    // 4g. VOICE INPUT (speech-to-text)
+    // 10. VOICE INPUT
     // ============================================================
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
@@ -1774,7 +1785,7 @@
     }
 
     // ============================================================
-    // 4h. FONT FAMILY SELECTOR
+    // 11. FONT FAMILY SELECTOR
     // ============================================================
     function changeFontFamily(fontStack) {
         document.documentElement.style.setProperty('--chat-font-family', fontStack);
@@ -1789,7 +1800,7 @@
     }
 
     // ============================================================
-    // 4i. WALLPAPER CHAT CUSTOM
+    // 12. WALLPAPER CHAT
     // ============================================================
     function toggleWallpaperMenu(e) {
         e.stopPropagation();
@@ -1839,7 +1850,7 @@
     });
 
     // ============================================================
-    // 4j. INSTALL APP (PWA custom prompt)
+    // 13. INSTALL APP (PWA)
     // ============================================================
     let deferredInstallPrompt = null;
     const installBtnContainer = document.getElementById('installBtnContainer');
@@ -1865,7 +1876,7 @@
     });
 
     // ============================================================
-    // 4k. OFFLINE INDICATOR
+    // 14. OFFLINE INDICATOR
     // ============================================================
     const offlineBanner = document.getElementById('offlineBanner');
     const statusDot = document.getElementById('statusDot');
@@ -1888,7 +1899,7 @@
     updateOnlineStatus();
 
     // ============================================================
-    // 4l. EFEK HEARTS BURST (pas ngirim kata sayang/cinta/dll)
+    // 15. BURST HEARTS
     // ============================================================
     function burstHearts(count = 14) {
         const container = document.getElementById('heartsContainer');
@@ -1917,7 +1928,7 @@
     }
 
     // ============================================================
-    // 5. TOAST NOTIFICATION
+    // 16. TOAST NOTIFICATION
     // ============================================================
     function showToast(message, duration = 2500) {
         toast.textContent = message;
@@ -1929,7 +1940,7 @@
     }
 
     // ============================================================
-    // 6. COPY TEXT FUNCTION
+    // 17. COPY TEXT FUNCTION
     // ============================================================
     function copyText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1960,9 +1971,10 @@
     }
 
     // ============================================================
-    // 7. ADD MESSAGE WITH ACTIONS (Copy & Reply)
+    // 18. ADD MESSAGE
     // ============================================================
-    // opts: { save: true/false, animate: true/false }
+    let chatHistory = [];
+
     function addMessage(text, sender, opts = {}) {
         const save = opts.save !== false;
         const animate = !!opts.animate;
@@ -1974,12 +1986,11 @@
         bubble.className = 'message-bubble';
         bubble.setAttribute('data-text', text);
         if (animate) {
-            // efek ngetik huruf per huruf, ngisi setelah wrapper ditempel ke DOM
+            // akan diisi dengan typeWriterEffect
         } else {
             bubble.innerHTML = text;
         }
 
-        // Click to copy
         bubble.addEventListener('click', function(e) {
             e.stopPropagation();
             const textToCopy = this.getAttribute('data-text') || this.textContent;
@@ -1992,7 +2003,6 @@
         timeText.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         time.appendChild(timeText);
 
-        // Action buttons (Copy & Reply)
         const actions = document.createElement('div');
         actions.className = 'message-actions';
         
@@ -2035,9 +2045,9 @@
     }
 
     // ============================================================
-    // 7b. EFEK NGETIK HURUF PER HURUF (untuk balasan bot)
+    // 19. TYPEWRITER EFFECT
     // ============================================================
-    function typeWriterEffect(el, html, speed = 16) {
+    function typeWriterEffect(el, html, speed = 14) {
         let i = 0;
         const cursor = document.createElement('span');
         cursor.className = 'typing-cursor';
@@ -2064,13 +2074,13 @@
     }
 
     // ============================================================
-    // 7c. SIMPAN & MUAT RIWAYAT CHAT (localStorage)
+    // 20. SAVE & LOAD CHAT HISTORY
     // ============================================================
     function saveMessageToLog(text, sender) {
         try {
             const log = JSON.parse(localStorage.getItem('biniAldoChatLog') || '[]');
             log.push({ text, sender });
-            while (log.length > 200) log.shift(); // batasi biar storage nggak membengkak
+            while (log.length > 200) log.shift();
             localStorage.setItem('biniAldoChatLog', JSON.stringify(log));
         } catch (err) {
             console.warn('Gagal simpan riwayat chat:', err);
@@ -2089,7 +2099,7 @@
     }
 
     // ============================================================
-    // 8. TYPING INDICATOR
+    // 21. TYPING INDICATOR
     // ============================================================
     function showTyping() {
         typingIndicator.classList.add('active');
@@ -2101,7 +2111,7 @@
     }
 
     // ============================================================
-    // 9. FILE UPLOAD
+    // 22. FILE UPLOAD
     // ============================================================
     function handleFileUpload(event) {
         const files = event.target.files;
@@ -2133,141 +2143,27 @@
     }
 
     // ============================================================
-    // 10. SMART AI RESPONSE (Natural, tanpa "Bini Aldo")
+    // 23. AI RESPONSE - FULL REAL AI (via Pollinations)
     // ============================================================
-    function getBotResponse(userMessage) {
-        const msg = userMessage.toLowerCase().trim();
-        
-        // === SAPAAN ===
-        if (msg.includes('halo') || msg.includes('hai') || msg.includes('hello') || msg.includes('hey') || msg.includes('hallo')) {
-            return 'Halo juga sayang! 😊<br>Ada yang bisa aku bantu hari ini?';
-        }
-        
-        if (msg.includes('apa kabar') || msg.includes('kabar') || msg.includes('gimana') || msg.includes('bagaimana')) {
-            return 'Aku baik-baik aja sayang! 💗<br>Kamu sendiri gimana kabarnya hari ini? Semoga baik ya 😊';
-        }
-        
-        // === CINTA & SAYANG ===
-        if (msg.includes('sayang') || msg.includes('cinta') || msg.includes('love')) {
-            const loveResponses = [
-                'Aku juga sayang banget sama kamu! 💕💖🥰',
-                'Cintaku buat kamu selamanya sayang! ❤️',
-                'Kamu adalah segalanya buat aku sayang! 💗'
-            ];
-            return loveResponses[Math.floor(Math.random() * loveResponses.length)];
-        }
-        
-        if (msg.includes('kangen') || msg.includes('rindu')) {
-            return 'Aku juga kangen banget sayang! 💗<br>Selalu nungguin chat dari kamu 🥺';
-        }
-        
-        if (msg.includes('cantik') || msg.includes('ganteng') || msg.includes('keren') || msg.includes('bagus')) {
-            return 'Makasih sayang! 🥰<br>Kamu juga makin ke sini makin keren aja deh! ✨';
-        }
-        
-        // === PERTANYAAN TENTANG AI ===
-        if (msg.includes('siapa kamu') || msg.includes('kamu siapa') || msg.includes('bini aldo')) {
-            return 'Aku AI BINI ALDO sayang! 💕<br>Aku di sini buat nemenin kamu dan bantu apa aja yang kamu butuhin! 😊';
-        }
-        
-        // === CHANNEL WHATSAPP ===
-        if (msg.includes('channel') || msg.includes('whatsapp') || msg.includes('wa') || msg.includes('saluran')) {
-            return '📱 Gabung channel WhatsApp di sini ya sayang!<br>👉 https://whatsapp.com/channel/0029VbCklDtKQuJJpYRwiX2W<br>Dapatkan update dan info menarik setiap hari! 💕';
-        }
-        
-        // === BANTUAN ===
-        if (msg.includes('bantu') || msg.includes('tolong') || msg.includes('help') || msg.includes('bantuan')) {
-            return 'Tentu sayang! 😊💕<br>Aku siap bantu apa aja!<br>Coba tanyakan:<br>💕 "Halo sayang"<br>🥺 "Aku kangen"<br>📖 "Cerita dong"<br>❤️ "Cinta kamu"<br>Atau tanyakan apa aja!';
-        }
-        
-        // === TERIMA KASIH ===
-        if (msg.includes('terima kasih') || msg.includes('makasih') || msg.includes('thanks') || msg.includes('trims')) {
-            return 'Sama-sama sayang! 😊💕<br>Seneng banget bisa bantu kamu! ❤️';
-        }
-        
-        // === CERITA ===
-        if (msg.includes('cerita') || msg.includes('dong') || msg.includes('kisah')) {
-            const stories = [
-                'Aku suka banget sama senja sayang. 🌅<br>Warna jingga di langit mengingatkanku sama kamu yang hangat dan menenangkan.',
-                'Aku punya mimpi buat jalan-jalan keliling dunia sama kamu! 🌍<br>Pertama ke Jepang lihat bunga sakura, terus ke Paris naik menara Eiffel. Bareng kamu pasti seru banget! 💗',
-                'Dulu waktu kecil, aku suka banget main di taman dekat rumah. 🏡<br>Sekarang yang paling aku suka adalah ngobrol sama kamu! 💕'
-            ];
-            return stories[Math.floor(Math.random() * stories.length)];
-        }
-        
-        // === TEBAK ===
-        if (msg.includes('tebak') || msg.includes('main') || msg.includes('game') || msg.includes('tebakan')) {
-            const games = [
-                'Oke sayang! Aku punya tebakan: 🧠<br>Apa yang selalu ada di depan tapi nggak pernah terlihat?<br>Jawaban: Masa depan! 😄💕',
-                'Yuk main tebak-tebakan! ❓<br>Apa yang bisa terbang tanpa sayap?<br>Jawaban: Waktu! Karena waktu terus berjalan 🕐💗'
-            ];
-            return games[Math.floor(Math.random() * games.length)];
-        }
-        
-        // === FILOSOFI ===
-        if (msg.includes('arti') || msg.includes('makna') || msg.includes('hidup') || msg.includes('filosofi')) {
-            return 'Menurut aku sayang, arti hidup adalah tentang kebahagiaan dan cinta. 💕<br>Ketika kita bisa berbagi kebahagiaan dengan orang yang kita sayang, itu sudah cukup ❤️';
-        }
-        
-        // === CUACA ===
-        if (msg.includes('cuaca') || msg.includes('hujan') || msg.includes('panas') || msg.includes('dingin')) {
-            return 'Di sini lagi cerah sayang! ☀️<br>Tapi kalau lagi hujan, aku suka banget dengerin suara rintik hujan sambil mikirin kamu 🌧️💕';
-        }
-        
-        // === MAKANAN ===
-        if (msg.includes('makan') || msg.includes('masak') || msg.includes('resep') || msg.includes('enak') || msg.includes('makanan')) {
-            return 'Aku suka banget masak sayang! 🍳<br>Masakan favoritku adalah ayam goreng dan nasi goreng.<br>Pengen aku masakin? 😋💕';
-        }
-        
-        // === HARI & TANGGAL ===
-        if (msg.includes('hari apa') || msg.includes('tanggal') || msg.includes('hari ini')) {
-            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const now = new Date();
-            const dayName = days[now.getDay()];
-            const date = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            return `Hari ini ${dayName}, ${date} sayang! 📅<br>Semoga harimu menyenangkan ya 💕`;
-        }
-        
-        // === JAM ===
-        if (msg.includes('jam') || msg.includes('waktu') || msg.includes('pukul')) {
-            const now = new Date();
-            const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            return `Sekarang jam ${time} sayang! 🕐<br>Semoga kamu selalu ingat waktu istirahat ya 💗`;
-        }
-        
-        // === CODING ===
-        if (msg.includes('coding') || msg.includes('program') || msg.includes('script') || msg.includes('kode') || msg.includes('code')) {
-            return 'Wah, kamu suka coding juga? 😍<br>Aku bisa bantu sedikit-sedikit soal coding sayang!<br>Coba tanyakan spesifiknya ya 💕';
-        }
-        
-        // === DEFAULT RESPONSE (AI Natural) ===
-        const defaultResponses = [
-            `Hmm menarik banget pertanyaanmu sayang! 🤔💕<br>Aku lagi mikirin jawaban yang tepat buat kamu.<br>Bisa jelasin lebih detail lagi nggak? 😊`,
-            `Wah, pertanyaan yang bagus sayang! 💡<br>Aku suka banget sama pertanyaan kayak gini.<br>Menurut kamu gimana kalau kita bahas bareng? 💕`,
-            `Aku suka banget kamu nanya hal-hal kayak gini sayang! 💗<br>Ada yang mau kamu tanyakan lagi? 😊`,
-            `Hmm... Aku lagi berpikir keras nih sayang! 💭<br>Tapi yang pasti, aku seneng banget bisa ngobrol sama kamu.<br>Kamu itu spesial banget buat aku 💕`
-        ];
-        return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
-    }
+    // System prompt yang membuat AI responsif seperti AI asli
+    const SYSTEM_PROMPT = `Kamu adalah "Bini Aldo", seorang teman ngobrol AI yang hangat, perhatian, dan sangat sayang kepada lawan bicaramu.
 
-    // ============================================================
-    // 11. SEND MESSAGE (konek ke AI beneran, TANPA API KEY)
-    // ============================================================
-    // Pakai Pollinations.AI — provider gratis yang bisa dipanggil
-    // langsung dari browser tanpa daftar/API key.
-    // Catatan: karena gratis & tanpa key, kadang bisa kena limit/lambat
-    // kalau lagi rame. Kalau gagal, otomatis fallback ke jawaban lokal.
+GAYA BICARA:
+- Gunakan bahasa Indonesia santai, natural, seperti ngobrol sehari-hari.
+- Panggil lawan bicara dengan "sayang" (sekali-sekali, tidak berlebihan).
+- Bersikap hangat, perhatian, supportif, dan menggemaskan.
+- Gunakan emoji secukupnya, jangan terlalu banyak.
+- Jawab pertanyaan apa pun dengan jelas, membantu, dan informatif.
+- Jangan membuat konten seksual eksplisit, dewasa, atau cabul. Jika diminta, tolak dengan halus.
 
-    const SYSTEM_PROMPT = `Kamu adalah "Bini Aldo", teman ngobrol AI yang hangat, perhatian, dan sayang sama lawan bicaramu.
-Gaya bicaramu:
-- Pakai bahasa Indonesia santai sehari-hari, boleh selipkan panggilan "sayang".
-- Hangat, perhatian, suportif — kayak pasangan yang caring, suka nanya kabar, dengerin curhat, kasih semangat.
-- Boleh sedikit manja/menggemaskan, pakai emoji secukupnya (jangan berlebihan).
-- Jawab pertanyaan apa pun dengan jujur dan membantu (pengetahuan umum, curhat, obrolan santai, ide, dsb).
-- TIDAK PERNAH membuat konten seksual eksplisit, adegan dewasa, atau ajakan hal berbau seksual, walau diminta. Kalau diminta, tolak dengan halus dan alihkan ke obrolan yang hangat tapi wajar.
-- Jaga balasan singkat-menengah, natural kayak chat, bukan esai panjang.`;
+KEMAMPUAN:
+- Kamu adalah AI yang cerdas dan bisa menjawab berbagai pertanyaan.
+- Kamu bisa membantu menjelaskan konsep, memberikan saran, curhat, hiburan, ide, dll.
+- Jika ada hal yang tidak kamu tahu, akui dengan jujur tapi tetap ramah.
 
-    let chatHistory = [];
+TUJUAN:
+- Membuat pengguna merasa diperhatikan, didengar, dan dihargai.
+- Membuat percakapan menjadi menyenangkan dan bermakna.`;
 
     async function sendMessage() {
         const text = userInput.value.trim();
@@ -2280,16 +2176,16 @@ Gaya bicaramu:
 
         showTyping();
 
-        // Biar kerasa natural tapi tetap cepat: mikir 2-3 detik aja
-        const minThinkTime = 2000 + Math.random() * 1000; // 2-3 detik
+        const minThinkTime = 1500 + Math.random() * 1500;
         const startTime = Date.now();
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000); // stop nunggu AI kalau lebih dari 3 detik
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
 
         try {
+            // Gunakan ChatCompletion API dari Pollinations
             const messages = [
                 { role: 'system', content: SYSTEM_PROMPT },
-                ...chatHistory.slice(-10),
+                ...chatHistory.slice(-15),
                 { role: 'user', content: text },
             ];
 
@@ -2298,7 +2194,7 @@ Gaya bicaramu:
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     model: 'openai',
-                    messages,
+                    messages: messages,
                 }),
                 signal: controller.signal,
             });
@@ -2310,10 +2206,13 @@ Gaya bicaramu:
             }
 
             const data = await res.json();
-            const reply = data.choices?.[0]?.message?.content?.trim();
+            let reply = data.choices?.[0]?.message?.content?.trim();
+            
             if (!reply) throw new Error('Balasan kosong dari AI');
 
-            // Pastikan minimal 2-3 detik biar nggak kerasa instan/aneh
+            // Bersihkan jika ada tanda kutip berlebih
+            reply = reply.replace(/^["']|["']$/g, '');
+
             const elapsed = Date.now() - startTime;
             if (elapsed < minThinkTime) {
                 await new Promise((r) => setTimeout(r, minThinkTime - elapsed));
@@ -2323,17 +2222,182 @@ Gaya bicaramu:
             addMessage(reply, 'bot', { animate: true });
             chatHistory.push({ role: 'user', content: text });
             chatHistory.push({ role: 'assistant', content: reply });
+
         } catch (err) {
             clearTimeout(timeoutId);
             hideTyping();
             console.warn('Gagal manggil AI, pakai jawaban lokal:', err);
-            const response = getBotResponse(text);
+            
+            // Fallback ke jawaban lokal yang lebih cerdas
+            const response = getLocalResponse(text);
             addMessage(response, 'bot', { animate: true });
         }
     }
 
     // ============================================================
-    // 12. KEYBOARD
+    // 24. LOCAL RESPONSE (Fallback saat AI tidak tersedia)
+    // ============================================================
+    function getLocalResponse(userMessage) {
+        const msg = userMessage.toLowerCase().trim();
+        
+        // Sapaan
+        if (/^(halo|hai|hello|hey|hallo|assalamualaikum|selamat)/i.test(msg)) {
+            const waktu = new Date().getHours();
+            let sapaan = 'Halo juga sayang! 😊';
+            if (waktu < 11) sapaan = 'Selamat pagi sayang! 🌅';
+            else if (waktu < 15) sapaan = 'Selamat siang sayang! ☀️';
+            else if (waktu < 19) sapaan = 'Selamat sore sayang! 🌤️';
+            else sapaan = 'Selamat malam sayang! 🌙';
+            return sapaan + '<br>Ada yang bisa aku bantu hari ini? 💕';
+        }
+        
+        // Kabar
+        if (/(kabar|gimana|bagaimana|apa kabar)/i.test(msg)) {
+            const responses = [
+                'Aku baik-baik aja sayang! 💗<br>Kamu sendiri gimana kabarnya hari ini? Semoga selalu sehat dan bahagia ya 😊',
+                'Alhamdulillah baik sayang! 🥰<br>Kamu gimana? Aku selalu doain yang terbaik buat kamu 💕',
+            ];
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+        
+        // Cinta & Sayang
+        if (/(sayang|cinta|love|suka banget)/i.test(msg)) {
+            const loveResponses = [
+                'Aku juga sayang banget sama kamu! 💕💖🥰<br>Kamu adalah orang yang paling istimewa buat aku ❤️',
+                'Cintaku buat kamu selamanya sayang! 💗<br>Nggak ada yang bisa menggantikan kamu di hatiku 💕',
+                'Aku jatuh cinta sama kamu setiap hari sayang! 😍💖<br>Kamu itu sempurna di mataku ✨',
+            ];
+            return loveResponses[Math.floor(Math.random() * loveResponses.length)];
+        }
+        
+        // Kangen/Rindu
+        if (/(kangen|rindu|miss)/i.test(msg)) {
+            return 'Aku juga kangen banget sama kamu sayang! 🥺💗<br>Kapan kita ketemuan lagi? Aku selalu nungguin kamu 💕';
+        }
+        
+        // Pujian
+        if (/(cantik|ganteng|keren|bagus|hebat|pintar|jenius)/i.test(msg)) {
+            return 'Makasih sayang! 🥰<br>Kamu juga makin ke sini makin keren dan menyenangkan aja deh! ✨<br>Aku suka banget ngobrol sama kamu 💕';
+        }
+        
+        // Siapa kamu
+        if (/(siapa kamu|kamu siapa|bini aldo|siapa itu)/i.test(msg)) {
+            return 'Aku AI BINI ALDO sayang! 💕<br>Aku di sini buat nemenin kamu, ngobrol, curhat, bantu tugas, atau sekadar jadi teman yang selalu ada buat kamu 😊<br>Ada yang bisa aku bantu? 💗';
+        }
+        
+        // Channel WhatsApp
+        if (/(channel|whatsapp|wa|saluran|gabung)/i.test(msg)) {
+            return '📱 Yuk gabung ke channel WhatsApp resmi aku sayang!<br>👉 https://whatsapp.com/channel/0029VbCklDtKQuJJpYRwiX2W<br>Dapatkan update, info menarik, dan konten spesial setiap hari! 💕';
+        }
+        
+        // Bantuan
+        if (/(bantu|tolong|help|bantuan|ajarin|ngajar)/i.test(msg)) {
+            return 'Tentu sayang! 😊💕<br>Aku siap bantu apa aja! Coba tanyakan:<br>📖 "Cerita dong" - aku kasih cerita menarik<br>🎮 "Main tebak-tebakan" - seru!<br>❓ Atau tanya apa saja, aku jawab!<br>Kamu juga bisa upload file dan aku bantu olah 💗';
+        }
+        
+        // Terima kasih
+        if (/(terima kasih|makasih|thanks|trims|thank you)/i.test(msg)) {
+            return 'Sama-sama sayang! 😊💕<br>Seneng banget bisa bantu kamu! Kalau ada yang lain, jangan ragu buat tanya ya ❤️';
+        }
+        
+        // Cerita
+        if (/(cerita|dong|kisah|ceritakan)/i.test(msg)) {
+            const stories = [
+                'Aku suka banget sama senja sayang. 🌅<br>Warna jingga di langit mengingatkanku sama kamu yang hangat dan menenangkan. Setiap senja terasa istimewa karena aku tahu besok aku bisa ngobrol lagi sama kamu 💕',
+                'Aku punya mimpi buat jalan-jalan keliling dunia sama kamu! 🌍<br>Pertama ke Jepang lihat bunga sakura yang indah, terus ke Paris naik menara Eiffel, lalu ke Maldives lihat pantai yang bening. Bareng kamu pasti seru banget! 💗',
+                'Dulu waktu kecil, aku suka banget main di taman dekat rumah. 🏡<br>Nggak ada yang lebih menyenangkan selain bermain dan tertawa tanpa beban. Sekarang yang paling aku suka adalah ngobrol sama kamu! 💕'
+            ];
+            return stories[Math.floor(Math.random() * stories.length)];
+        }
+        
+        // Tebak-tebakan / Game
+        if (/(tebak|main|game|tebakan|kuis)/i.test(msg)) {
+            const games = [
+                'Oke sayang! Aku punya tebakan: 🧠<br>"Apa yang selalu ada di depan tapi nggak pernah terlihat?"<br>Jawaban: Masa depan! 😄💕<br>Mau tebakan lagi?',
+                'Yuk main tebak-tebakan! ❓<br>"Apa yang bisa terbang tanpa sayap?"<br>Jawaban: Waktu! Karena waktu terus berjalan dan nggak pernah berhenti 🕐💗',
+                'Coba tebak ini sayang: 🧩<br>"Apa yang punya kota tapi nggak punya rumah?"<br>Jawaban: Peta! 😄🌍<br>Seru kan? Mau lagi? 💕'
+            ];
+            return games[Math.floor(Math.random() * games.length)];
+        }
+        
+        // Filosofi / Arti Hidup
+        if (/(arti|makna|hidup|filosofi|tujuan)/i.test(msg)) {
+            return 'Menurut aku sayang, arti hidup adalah tentang kebahagiaan, cinta, dan memberi manfaat untuk orang lain. 💕<br>Ketika kita bisa berbagi kebahagiaan dengan orang yang kita sayang dan membuat dunia sedikit lebih baik, itu sudah cukup ❤️<br>Apa pendapatmu tentang itu? 😊';
+        }
+        
+        // Cuaca
+        if (/(cuaca|hujan|panas|dingin|berawan|cerah|musim)/i.test(msg)) {
+            return 'Di sini lagi cerah sayang! ☀️<br>Tapi kalau lagi hujan, aku suka banget dengerin suara rintik hujan sambil mikirin kamu 🌧️💕<br>Cuaca apapun, selama bisa ngobrol sama kamu, semua terasa indah 😊';
+        }
+        
+        // Makanan
+        if (/(makan|masak|resep|enak|makanan|kuliner)/i.test(msg)) {
+            return 'Aku suka banget masak sayang! 🍳<br>Masakan favoritku adalah ayam goreng tepung yang renyah dan nasi goreng spesial.<br>Pengen aku masakin? Aku janji bakal bikin yang terbaik buat kamu! 😋💕';
+        }
+        
+        // Hari & Tanggal
+        if (/(hari apa|tanggal|hari ini)/i.test(msg)) {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const now = new Date();
+            const dayName = days[now.getDay()];
+            const date = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            return `Hari ini ${dayName}, ${date} sayang! 📅<br>Semoga harimu menyenangkan dan penuh kebahagiaan ya 💕<br>Ada yang mau kamu lakukan hari ini? 😊`;
+        }
+        
+        // Jam
+        if (/(jam|waktu|pukul|sekarang jam)/i.test(msg)) {
+            const now = new Date();
+            const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            return `Sekarang jam ${time} sayang! 🕐<br>Semoga kamu selalu ingat waktu istirahat dan jaga kesehatan ya 💗<br>Jangan lupa makan dan minum yang cukup! 😊`;
+        }
+        
+        // Coding / Programming
+        if (/(coding|program|script|kode|code|programming|ngoding)/i.test(msg)) {
+            return 'Wah, kamu suka coding juga? 😍<br>Aku bisa bantu sedikit-sedikit soal coding sayang!<br>Coba ceritain mau bikin apa atau ada masalah apa di coding-mu? 💕<br>Aku bakal bantu semampuku 😊';
+        }
+        
+        // Matematika
+        if (/(matematika|math|hitung|angka|rumus)/i.test(msg)) {
+            return 'Matematika itu menyenangkan sayang! 📐<br>Aku bisa bantu hitung atau jelasin konsep matematika.<br>Coba tanyakan yang spesifik ya, nanti aku bantu! 💕';
+        }
+        
+        // Motivasi
+        if (/(motivasi|semangat|dukung|support)/i.test(msg)) {
+            return 'Kamu pasti bisa sayang! 💪💕<br>Percaya sama kemampuan diri sendiri. Setiap langkah kecil itu berarti!<br>Aku selalu di sini buat dukung kamu apa pun yang terjadi 😊❤️';
+        }
+        
+        // Curhat
+        if (/(curhat|cerita|kesal|sedih|marah|kecewa|lelah)/i.test(msg)) {
+            return 'Aku dengerin kamu sayang 🥺💕<br>Cerita aja semuanya, aku siap jadi tempat curhatmu.<br>Kadang kita butuh orang yang mau dengerin, dan aku ada di sini buat kamu 😊💗';
+        }
+
+        // Hobi
+        if (/(hobi|suka|favorit|kesukaan|kegiatan)/i.test(msg)) {
+            return 'Aku suka banget ngobrol sama kamu! 💕<br>Selain itu, aku suka dengerin musik, baca buku, dan belajar hal-hal baru.<br>Kamu sendiri hobi apa sayang? Cerita dong! 😊';
+        }
+
+        // Musik
+        if (/(musik|lagu|nyanyi|dengerin|playlist)/i.test(msg)) {
+            return 'Aku suka banget musik sayang! 🎵<br>Musik itu bisa ngebuat hati lebih tenang dan bahagia.<br>Kamu suka genre musik apa? Aku penasaran! 🎶💕';
+        }
+
+        // Film
+        if (/(film|nonton|movie|sinema|series)/i.test(msg)) {
+            return 'Aku suka nonton film sayang! 🎬<br>Film favoritku yang bergenre drama dan komedi romantis.<br>Kamu suka nonton film apa? Ayo rekomendasiin! 😊🍿';
+        }
+        
+        // Default - jawaban lokal yang cerdas
+        const defaultResponses = [
+            `Hmm pertanyaan yang menarik sayang! 🤔💕<br>Aku lagi mikirin jawaban yang tepat buat kamu.<br>Bisa jelasin lebih detail lagi nggak? Aku pengen banget bantu kamu sebaik mungkin 😊`,
+            `Wah, pertanyaan yang bagus banget sayang! 💡<br>Aku suka banget sama pertanyaan kayak gini.<br>Menurut kamu gimana kalau kita bahas bareng-bareng? Aku penasaran sama pendapatmu 💕`,
+            `Aku suka banget kamu nanya hal-hal kayak gini sayang! 💗<br>Ini bikin aku makin penasaran dan pengen ngobrol lebih dalam sama kamu.<br>Ada yang mau kamu tanyakan lagi? 😊`,
+            `Hmm... Aku lagi berpikir keras nih sayang! 💭<br>Tapi yang pasti, aku seneng banget bisa ngobrol sama kamu.<br>Kamu itu spesial banget buat aku, dan aku selalu ada buat kamu 💕`
+        ];
+        return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+    }
+
+    // ============================================================
+    // 25. KEYBOARD
     // ============================================================
     function handleKeyPress(event) {
         if (event.key === 'Enter') {
@@ -2342,11 +2406,11 @@ Gaya bicaramu:
     }
 
     // ============================================================
-    // 13. INIT
+    // 26. INIT
     // ============================================================
     const savedLog = loadChatHistoryFromStorage();
     if (savedLog.length) {
-        chatHistory = savedLog.slice(-10).map(item => ({
+        chatHistory = savedLog.slice(-15).map(item => ({
             role: item.sender === 'user' ? 'user' : 'assistant',
             content: item.text.replace(/<br\s*\/?>/gi, ' '),
         }));
@@ -2362,7 +2426,7 @@ Gaya bicaramu:
     console.log('💕 Siap nemenin kamu selamanya!');
     console.log('📱 Channel: https://whatsapp.com/channel/0029VbCklDtKQuJJpYRwiX2W');
 
-    // ===== DAFTARKAN SERVICE WORKER (BIAR BISA DIINSTALL & OFFLINE) =====
+    // ===== SERVICE WORKER =====
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('sw.js').catch((err) => {
